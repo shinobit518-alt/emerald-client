@@ -48,7 +48,8 @@ public class MyClient implements ClientModInitializer {
                     && hit.getEntity() instanceof LivingEntity victim && victim.isAlive()
                     && mc.player.getAttackStrengthScale(0) >= 1) {
                 mc.gameMode.attack(mc.player, victim);
-                mc.player.swing(InteractionHand.MAIN_HAND);
+               mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), false);
+mc.player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);
             }
             if (flight) fly(mc);
         });

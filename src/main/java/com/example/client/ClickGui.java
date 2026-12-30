@@ -14,12 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ClickGui extends Screen {
-    private static final String[] TITLES = {"ESP", "Visuals", "Menu", "Color"};
+    private static final String[] TITLES = {"ESP", "Visuals", "Menu", "Color", "Modules"};
     private static final String[][] ROWS = {{"Players", "Mobs"}, {"Tracers", "Health", "Distance"},
-        {"Bigger", "Smaller", "Reset layout"}, {}};
-    private static final int[] WIDTH = {90, 90, 90, 120};
-    private static final int[][] POS = {{8, 20}, {104, 20}, {200, 20}, {296, 20}};
-    private static final boolean[] CLOSED = new boolean[4];
+        {"Bigger", "Smaller", "Reset layout"}, {}, {"Trigger bot", "Flight"}};
+    private static final int[] WIDTH = {90, 90, 90, 120, 90};
+    private static final int[][] POS = {{8, 20}, {104, 20}, {200, 20}, {296, 20}, {8, 90}};
+    private static final boolean[] CLOSED = new boolean[5];
     private static float scale = 1;
     private static final String[] NAMES = {"red", "orange", "gold", "yellow", "lime", "green", "emerald",
         "teal", "cyan", "sky blue", "blue", "navy", "purple", "violet", "magenta", "pink", "white", "gray"};
@@ -52,6 +52,7 @@ public class ClickGui extends Screen {
     private boolean on(int w, int i) {
         if (w == 0) return i == 0 ? MyClient.players : MyClient.mobs;
         if (w == 1) return i == 0 ? MyClient.tracers : i == 1 ? MyClient.health : MyClient.distance;
+        if (w == 4) return i == 0 ? MyClient.trigger : MyClient.flight;
         return false;
     }
 
@@ -61,13 +62,15 @@ public class ClickGui extends Screen {
         else if (w == 1 && i == 0) MyClient.tracers = !MyClient.tracers;
         else if (w == 1 && i == 1) MyClient.health = !MyClient.health;
         else if (w == 1) MyClient.distance = !MyClient.distance;
+        else if (w == 4 && i == 0) MyClient.trigger = !MyClient.trigger;
+        else if (w == 4) MyClient.flight = !MyClient.flight;
         else if (i == 0) scale = Math.min(1.6f, scale + 0.1f);
         else if (i == 1) scale = Math.max(0.6f, scale - 0.1f);
         else {
             scale = 1;
-            for (int n = 0; n < 4; n++) {
-                POS[n][0] = 8 + n * 96;
-                POS[n][1] = 20;
+            for (int n = 0; n < 5; n++) {
+                POS[n][0] = n == 4 ? 8 : 8 + n * 96;
+                POS[n][1] = n == 4 ? 90 : 20;
                 CLOSED[n] = false;
             }
         }
@@ -97,7 +100,7 @@ public class ClickGui extends Screen {
         int accent = 0xFF000000 | MyClient.color;
         g.pose().pushMatrix();
         g.pose().scale(scale, scale);
-        for (int w = 0; w < 4; w++) {
+        for (int w = 0; w < 5; w++) {
             int x = POS[w][0], y = POS[w][1], wide = WIDTH[w];
             g.fill(x, y, x + wide, y + 14, accent);
             g.fill(x + 1, y + 1, x + wide - 1, y + 13, 0xFF0F1A14);
@@ -138,7 +141,7 @@ public class ClickGui extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x() / scale, my = event.y() / scale;
         boolean left = event.button() == InputConstants.MOUSE_BUTTON_LEFT;
-        for (int w = 3; w >= 0; w--) {
+        for (int w = 4; w >= 0; w--) {
             int x = POS[w][0], y = POS[w][1];
             if (in(mx, my, x, y, WIDTH[w], 14)) {
                 if (left) {

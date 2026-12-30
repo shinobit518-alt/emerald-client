@@ -8,17 +8,31 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public class MyClient implements ClientModInitializer {
-    public static boolean players, mobs, tracers, health, distance;
+    public static boolean players, mobs, tracers, health, distance, trigger, flight;
     public static int color = 0x2ECC71;
 
     public static boolean target(Entity e) {
         return e instanceof LivingEntity && (e instanceof Player ? players : mobs)
             && e != Minecraft.getInstance().player;
+    }
+
+    private static void fly(Minecraft mc) {
+        double speed = 0.6;
+        double yaw = Math.toRadians(mc.player.getYRot());
+        int ahead = (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0);
+        int side = (mc.options.keyLeft.isDown() ? 1 : 0) - (mc.options.keyRight.isDown() ? 1 : 0);
+        int rise = (mc.options.keyJump.isDown() ? 1 : 0) - (mc.options.keyShift.isDown() ? 1 : 0);
+        double x = -Math.sin(yaw) * ahead + Math.cos(yaw) * side;
+        double z = Math.cos(yaw) * ahead + Math.sin(yaw) * side;
+        double len = Math.max(1, Math.hypot(x, z));
+        mc.player.setDeltaMovement(x / len * speed, rise * speed, z / len * speed);
     }
 
     @Override
@@ -29,6 +43,14 @@ public class MyClient implements ClientModInitializer {
             while (menu.consumeClick()) {
                 if (mc.player != null) mc.gui.setScreen(new ClickGui());
             }
+            if (mc.player == null || mc.gameMode == null || mc.gui.screen() != null) return;
+            if (trigger && mc.hitResult instanceof EntityHitResult hit
+                    && hit.getEntity() instanceof LivingEntity victim && victim.isAlive()
+                    && mc.player.getAttackStrengthScale(0) >= 1) {
+                mc.gameMode.attack(mc.player, victim);
+                mc.player.swing(InteractionHand.MAIN_HAND);
+            }
+            if (flight) fly(mc);
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("myclient", "esp"), Hud::draw);
     }

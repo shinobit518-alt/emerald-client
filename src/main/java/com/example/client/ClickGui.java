@@ -28,7 +28,7 @@ public class ClickGui extends Screen {
     }
 
     private void play(Holder<SoundEvent> sound, float pitch) {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 0.25f));
     }
 
     private boolean overRow(double mx, double my) {

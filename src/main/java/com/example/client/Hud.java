@@ -20,12 +20,12 @@ public class Hud {
         Vec3 up = right.cross(fwd);
         int w = g.guiWidth(), h = g.guiHeight();
         double focal = h / 2.0 / Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
-        int argb = 0xFF000000 | MyClient.color;
 
         for (Entity e : mc.level.entitiesForRendering()) {
             if (!MyClient.target(e)) continue;
             LivingEntity living = (LivingEntity) e;
             Vec3 feet = e.getPosition(a);
+            int argb = 0xFF000000 | MyClient.colorFor(e);
 
             if (MyClient.tracers) {
                 Vec3 d = feet.add(0, e.getBbHeight() / 2, 0).subtract(eye);
@@ -37,7 +37,8 @@ public class Hud {
                     dx *= s;
                     dy *= s;
                 }
-                line(g, w / 2f, h / 2f, (float) (w / 2.0 + dx), (float) (h / 2.0 + dy), argb);
+                for (int t = 0; t < MyClient.thickness; t++)
+                    line(g, w / 2f + t, MyClient.fromBottom ? h : h / 2f, (float) (w / 2.0 + dx), (float) (h / 2.0 + dy), argb);
             }
 
             Vec3 head = feet.add(0, e.getBbHeight() + 0.4, 0).subtract(eye);
@@ -46,13 +47,15 @@ public class Hud {
             int x = (int) (w / 2.0 + head.dot(right) / z * focal);
             int y = (int) (h / 2.0 - head.dot(up) / z * focal);
 
-            if (MyClient.health) {
+            if (MyClient.health && MyClient.healthNumber) {
+                g.centeredText(mc.font, (int) Math.ceil(living.getHealth()) + " hp", x, y - 1, 0xFFFFFFFF);
+            } else if (MyClient.health) {
                 float part = Math.max(0, Math.min(1, living.getHealth() / living.getMaxHealth()));
                 int bar = part > 0.5f ? 0xFF2ECC71 : part > 0.25f ? 0xFFF1C40F : 0xFFE74C3C;
                 g.fill(x - 16, y - 1, x + 16, y + 3, 0xC0000000);
                 g.fill(x - 15, y, x - 15 + (int) (30 * part), y + 2, bar);
             }
-            if (MyClient.distance) {
+            if (MyClient.distance && mc.player.distanceTo(e) <= MyClient.range) {
                 g.centeredText(mc.font, (int) mc.player.distanceTo(e) + "m", x, y - 11, argb);
             }
         }

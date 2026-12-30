@@ -18,6 +18,6 @@ public class EntityMixin {
     @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
     private void espColor(CallbackInfoReturnable<Integer> cir) {
         Entity self = (Entity) (Object) this;
-        if (self.level().isClientSide() && MyClient.target(self)) cir.setReturnValue(MyClient.color);
+        if (self.level().isClientSide() && MyClient.target(self)) cir.setReturnValue(MyClient.colorFor(self));
     }
 }

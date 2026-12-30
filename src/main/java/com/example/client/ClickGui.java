@@ -14,11 +14,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ClickGui extends Screen {
-    private static final String[] TITLES = {"ESP", "Visuals", "Menu", "Color", "Modules"};
-    private static final String[][] ROWS = {{"Players", "Mobs"}, {"Tracers", "Health", "Distance"},
-        {"Bigger", "Smaller", "Reset layout"}, {}, {"Trigger bot", "Flight"}};
-    private static final int[] WIDTH = {90, 90, 90, 120, 90};
-    private static final int[][] POS = {{8, 20}, {104, 20}, {200, 20}, {296, 20}, {8, 90}};
+    private static final String[] TITLES = {"Combat", "Movement", "Render", "Menu", "Color"};
+    private static final String[][] ROWS = {{"Trigger bot"}, {"Flight"},
+        {"Players", "Mobs", "Tracers", "Health", "Distance"}, {"Bigger", "Smaller", "Reset layout"}, {}};
+    private static final int[] WIDTH = {72, 72, 72, 72, 120};
+    private static final int[][] POS = {{4, 8}, {78, 8}, {152, 8}, {226, 8}, {300, 8}};
     private static final boolean[] CLOSED = new boolean[5];
     private static float scale = 1;
     private static final String[] NAMES = {"red", "orange", "gold", "yellow", "lime", "green", "emerald",
@@ -50,31 +50,39 @@ public class ClickGui extends Screen {
     }
 
     private boolean on(int w, int i) {
-        if (w == 0) return i == 0 ? MyClient.players : MyClient.mobs;
-        if (w == 1) return i == 0 ? MyClient.tracers : i == 1 ? MyClient.health : MyClient.distance;
-        if (w == 4) return i == 0 ? MyClient.trigger : MyClient.flight;
-        return false;
+        return switch (ROWS[w][i]) {
+            case "Trigger bot" -> MyClient.trigger;
+            case "Flight" -> MyClient.flight;
+            case "Players" -> MyClient.players;
+            case "Mobs" -> MyClient.mobs;
+            case "Tracers" -> MyClient.tracers;
+            case "Health" -> MyClient.health;
+            case "Distance" -> MyClient.distance;
+            default -> false;
+        };
     }
 
     private void press(int w, int i) {
-        if (w == 0 && i == 0) MyClient.players = !MyClient.players;
-        else if (w == 0) MyClient.mobs = !MyClient.mobs;
-        else if (w == 1 && i == 0) MyClient.tracers = !MyClient.tracers;
-        else if (w == 1 && i == 1) MyClient.health = !MyClient.health;
-        else if (w == 1) MyClient.distance = !MyClient.distance;
-        else if (w == 4 && i == 0) MyClient.trigger = !MyClient.trigger;
-        else if (w == 4) MyClient.flight = !MyClient.flight;
-        else if (i == 0) scale = Math.min(1.6f, scale + 0.1f);
-        else if (i == 1) scale = Math.max(0.6f, scale - 0.1f);
-        else {
-            scale = 1;
-            for (int n = 0; n < 5; n++) {
-                POS[n][0] = n == 4 ? 8 : 8 + n * 96;
-                POS[n][1] = n == 4 ? 90 : 20;
-                CLOSED[n] = false;
+        switch (ROWS[w][i]) {
+            case "Trigger bot" -> MyClient.trigger = !MyClient.trigger;
+            case "Flight" -> MyClient.flight = !MyClient.flight;
+            case "Players" -> MyClient.players = !MyClient.players;
+            case "Mobs" -> MyClient.mobs = !MyClient.mobs;
+            case "Tracers" -> MyClient.tracers = !MyClient.tracers;
+            case "Health" -> MyClient.health = !MyClient.health;
+            case "Distance" -> MyClient.distance = !MyClient.distance;
+            case "Bigger" -> scale = Math.min(1.6f, scale + 0.1f);
+            case "Smaller" -> scale = Math.max(0.6f, scale - 0.1f);
+            default -> {
+                scale = 1;
+                for (int n = 0; n < 5; n++) {
+                    POS[n][0] = 4 + n * 74;
+                    POS[n][1] = 8;
+                    CLOSED[n] = false;
+                }
             }
         }
-        play(SoundEvents.NOTE_BLOCK_BIT, w == 2 || on(w, i) ? 1.6f : 0.7f);
+        play(SoundEvents.NOTE_BLOCK_BIT, w == 3 || on(w, i) ? 1.6f : 0.7f);
     }
 
     private static boolean in(double mx, double my, int x, int y, int w, int h) {
@@ -103,21 +111,24 @@ public class ClickGui extends Screen {
         for (int w = 0; w < 5; w++) {
             int x = POS[w][0], y = POS[w][1], wide = WIDTH[w];
             g.fill(x, y, x + wide, y + 14, accent);
-            g.fill(x + 1, y + 1, x + wide - 1, y + 13, 0xFF0F1A14);
-            g.centeredText(font, TITLES[w], x + wide / 2, y + 3, 0xFFFFFFFF);
+            g.centeredText(font, TITLES[w], x + wide / 2 - 4, y + 3, 0xFFFFFFFF);
+            g.text(font, CLOSED[w] ? "+" : "-", x + wide - 9, y + 3, 0xFFFFFFFF);
             if (CLOSED[w]) continue;
             for (int i = 0; i < ROWS[w].length; i++) {
-                int top = y + 14 + i * 14;
+                int top = y + 14 + i * 12;
                 boolean on = on(w, i);
-                g.fill(x, top, x + wide, top + 14, in(mx, my, x, top, wide, 14) ? 0xF01D3326 : 0xE00B120E);
-                if (on) g.fill(x, top, x + 2, top + 14, accent);
-                g.text(font, ROWS[w][i], x + 6, top + 3, on ? accent : 0xFFB8C4BD);
+                g.fill(x, top, x + wide, top + 12, in(mx, my, x, top, wide, 12) ? 0xD0303036 : 0xB0101014);
+                if (on) {
+                    g.fill(x, top, x + wide, top + 12, 0x60000000 | MyClient.color);
+                    g.fill(x, top, x + 2, top + 12, accent);
+                }
+                g.centeredText(font, ROWS[w][i], x + wide / 2, top + 2, on ? 0xFFFFFFFF : 0xFFC8C8CC);
             }
         }
-        search.setVisible(!CLOSED[3]);
-        if (!CLOSED[3]) {
-            int x = POS[3][0], y = POS[3][1];
-            g.fill(x, y + 14, x + 120, y + 68, 0xE00B120E);
+        search.setVisible(!CLOSED[4]);
+        if (!CLOSED[4]) {
+            int x = POS[4][0], y = POS[4][1];
+            g.fill(x, y + 14, x + 120, y + 68, 0xB0101014);
             for (int i = 0; i < 108; i++) {
                 g.fill(x + 6 + i, y + 18, x + 7 + i, y + 28, java.awt.Color.HSBtoRGB(i / 108f, 1, 1));
             }
@@ -133,7 +144,7 @@ public class ClickGui extends Screen {
     }
 
     private void pickHue(double mx) {
-        float hue = (float) Math.max(0, Math.min(0.999, (mx - POS[3][0] - 6) / 108));
+        float hue = (float) Math.max(0, Math.min(0.999, (mx - POS[4][0] - 6) / 108));
         MyClient.color = java.awt.Color.HSBtoRGB(hue, 1, 1) & 0xFFFFFF;
     }
 
@@ -155,17 +166,17 @@ public class ClickGui extends Screen {
             }
             if (!left || CLOSED[w]) continue;
             for (int i = 0; i < ROWS[w].length; i++) {
-                if (in(mx, my, x, y + 14 + i * 14, WIDTH[w], 14)) {
+                if (in(mx, my, x, y + 14 + i * 12, WIDTH[w], 12)) {
                     press(w, i);
                     return true;
                 }
             }
-            if (w == 3 && in(mx, my, x + 6, y + 18, 108, 10)) {
+            if (w == 4 && in(mx, my, x + 6, y + 18, 108, 10)) {
                 sliding = true;
                 pickHue(mx);
                 return true;
             }
-            if (w == 3) {
+            if (w == 4) {
                 List<int[]> found = matches();
                 for (int i = 0; i < found.size(); i++) {
                     if (in(mx, my, x + 6 + i * 28, y + 52, 24, 12)) {

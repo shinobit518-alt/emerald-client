@@ -13,11 +13,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public class MyClient implements ClientModInitializer {
-    public static boolean esp, mobs = true, tracers, health, distance;
+    public static boolean players, mobs, tracers, health, distance;
     public static int color = 0x2ECC71;
 
     public static boolean target(Entity e) {
-        return esp && e instanceof LivingEntity && (mobs || e instanceof Player)
+        return e instanceof LivingEntity && (e instanceof Player ? players : mobs)
             && e != Minecraft.getInstance().player;
     }
 

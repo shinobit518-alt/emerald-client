@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 public class Hud {
     public static void draw(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
-        if (!MyClient.esp || mc.player == null || mc.level == null) return;
+        if ((!MyClient.players && !MyClient.mobs) || mc.player == null || mc.level == null) return;
 
         float a = g.partialTicks();
         Vec3 eye = mc.player.getEyePosition(a);

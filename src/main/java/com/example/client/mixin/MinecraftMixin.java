@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MinecraftMixin {
     @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
     private void espGlow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (MyClient.esp && entity instanceof Player && entity != Minecraft.getInstance().player) {
+        if (MyClient.esp && entity instanceof net.minecraft.world.entity.LivingEntity && entity != Minecraft.getInstance().player) {
             cir.setReturnValue(true);
         }
     }

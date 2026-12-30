@@ -111,7 +111,7 @@ public class ClickGui extends Screen {
                 g.text(font, ROWS[w][i], x + 6, top + 3, on ? accent : 0xFFB8C4BD);
             }
         }
-        search.visible = !CLOSED[3];
+        search.setVisible(!CLOSED[3]);
         if (!CLOSED[3]) {
             int x = POS[3][0], y = POS[3][1];
             g.fill(x, y + 14, x + 120, y + 68, 0xE00B120E);
